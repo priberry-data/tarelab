@@ -14,7 +14,10 @@ test("every tarelab@x.y.z pin equals package.json", () => {
   const files = ["README.md", "smithery.yaml", "site/index.html", "site/llms.txt", "site/guides/claude-code-cost/index.html"];
   let seen = 0;
   for (const f of files) {
-    for (const m of read(f).matchAll(/tarelab(?:@|%40)(\d+\.\d+\.\d+)/g)) {
+    let text = read(f);
+    // Deep links such as Cursor's carry the MCP config base64-encoded.
+    for (const m of text.matchAll(/config=([A-Za-z0-9+/]+=*)/g)) text += "\n" + Buffer.from(m[1], "base64").toString("utf8");
+    for (const m of text.matchAll(/tarelab(?:@|%40)(\d+\.\d+\.\d+)/g)) {
       seen++;
       assert.equal(m[1], version, `${f} pins tarelab@${m[1]}, package.json is ${version}`);
     }

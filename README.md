@@ -14,6 +14,8 @@ each saving on your own work. It runs locally, uploads nothing and never calls a
 npx tarelab
 ```
 
+Runs on Mac, Windows and Linux (Node 20+).
+
 ```
   YOUR AGENT, WRAPPED  · last 30 days · 254 sessions · 79,905 API calls
 
