@@ -1,6 +1,6 @@
 {
   "name": "priberry",
-  "description": "Priberry makes five free, open-source tools. Two are plugins here: Crumple crash-tests your agent setup for safety, Tare shows and cuts what it wastes in tokens. The others: Launch Blockers checks your code for the leaks AI-built apps ship, Greenlit shows what a stranger can see in your live app, and MarkOS is an AI exec team on your own computer (https://markos.priberry.com).",
+  "description": "Priberry makes five free, open-source tools. Four are plugins here: Crumple crash-tests your agent setup for safety, Tare shows and cuts what it wastes in tokens, Launch Blockers checks your code for the leaks AI-built apps ship, and Greenlit shows what a stranger can see in your live app. The fifth, MarkOS, is an AI exec team on your own computer (https://markos.priberry.com).",
   "owner": {
     "name": "Priberry",
     "email": "hello@priberry.com"
@@ -18,6 +18,36 @@
       "name": "tare",
       "source": "./",
       "description": "Where your agent's tokens go, the fixes, and the receipt. Local, zero tokens."
+    },
+    {
+      "name": "launch-blockers",
+      "source": {
+        "source": "github",
+        "repo": "priberry-data/launch-blockers"
+      },
+      "description": "Checks your project for the documented ways AI-built apps leak their users' data, and stops a deploy when it finds one. A skill for your agent and a deploy guard; everything runs on your computer.",
+      "homepage": "https://greenlit.priberry.com/blockers/",
+      "repository": "https://github.com/priberry-data/launch-blockers",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Priberry",
+        "url": "https://priberry.com"
+      }
+    },
+    {
+      "name": "greenlit",
+      "source": {
+        "source": "github",
+        "repo": "priberry-data/greenlitlab"
+      },
+      "description": "Is your AI-built app safe to launch? A grade from A to F for apps built with Lovable, Bolt, v0, Replit or Emergent, with a fix prompt for every problem.",
+      "homepage": "https://greenlit.priberry.com",
+      "repository": "https://github.com/priberry-data/greenlitlab",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Priberry",
+        "url": "https://priberry.com"
+      }
     }
   ]
 }
