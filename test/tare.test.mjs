@@ -32,6 +32,19 @@ function writeLog(name, rows) {
   return f;
 }
 
+
+// Where VS Code-based editors keep their settings under a test home. On Windows that is %APPDATA%,
+// so it is pointed into the test home; restoreAppData puts it back.
+function appDir(home) {
+  if (process.platform === "darwin") return path.join(home, "Library", "Application Support");
+  if (process.platform === "win32") return (process.env.APPDATA = path.join(home, "AppData", "Roaming"));
+  return path.join(home, ".config");
+}
+function restoreAppData(prev) {
+  if (process.platform !== "win32") return;
+  if (prev === undefined) delete process.env.APPDATA;
+  else process.env.APPDATA = prev;
+}
 test("prices and model names", () => {
   assert.deepEqual(priceFor("claude-opus-5-5"), { input: 4, output: 20, read: 0.2 });
   assert.equal(priceFor("claude-fable-5-1").read, 0.25);
@@ -173,7 +186,8 @@ test("other agents: Codex, Gemini and Cline sessions are read, priced and added 
   );
 
   // Cline in Cursor: cost as Cline reported it.
-  const base = process.platform === "darwin" ? path.join(home, "Library", "Application Support") : path.join(home, ".config");
+  const prevAppData = process.env.APPDATA;
+  const base = appDir(home);
   const tdir = path.join(base, "Cursor", "User", "globalStorage", "saoudrizwan.claude-dev", "tasks", "t1");
   fs.mkdirSync(tdir, { recursive: true });
   fs.writeFileSync(
@@ -188,6 +202,7 @@ test("other agents: Codex, Gemini and Cline sessions are read, priced and added 
   delete process.env.XDG_CONFIG_HOME;
   const R = await analyze({ days: 30, root: path.join(home, "no-claude-here"), home });
   if (prev) process.env.XDG_CONFIG_HOME = prev;
+  restoreAppData(prevAppData);
 
   // Codex: (200k fresh x 1.75 + 800k cached x 0.175 + 100k out x 14) + (100k x 1.75 + 900k x 0.175) per million
   const codexUsd = (200_000 * 1.75 + 800_000 * 0.175 + 100_000 * 14 + 100_000 * 1.75 + 900_000 * 0.175) / 1e6;
@@ -206,7 +221,8 @@ test("other agents: Codex, Gemini and Cline sessions are read, priced and added 
 test("setup adds a pinned MCP entry to each app found, leaves the rest alone, and undoes cleanly", async () => {
   const { setup } = await import("../src/clients.mjs");
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "tare-setup-"));
-  const app = process.platform === "darwin" ? path.join(home, "Library", "Application Support") : path.join(home, ".config");
+  const prevAppData = process.env.APPDATA;
+  const app = appDir(home);
   fs.mkdirSync(path.join(home, ".cursor"));
   fs.writeFileSync(path.join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
   fs.mkdirSync(path.join(app, "Code", "User"), { recursive: true });
@@ -241,6 +257,7 @@ test("setup adds a pinned MCP entry to each app found, leaves the rest alone, an
   assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(home, ".cursor", "mcp.json"), "utf8")).mcpServers), ["other"]);
   assert.equal(fs.readFileSync(path.join(home, ".codex", "config.toml"), "utf8").trim(), toml.trim());
   if (prevCodex) process.env.CODEX_HOME = prevCodex;
+  restoreAppData(prevAppData);
 });
 
 test("wrapped: tools from one MCP server are added up into one row", async () => {
