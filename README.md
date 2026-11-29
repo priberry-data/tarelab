@@ -94,7 +94,7 @@ Or one app at a time:
 - **Claude Code plugin:** `/plugin marketplace add priberry-data/tarelab`, then `/plugin install tare@priberry`.
 - **Gemini CLI extension:** `gemini extensions install https://github.com/priberry-data/tarelab`
 - **Skill (Claude Code or Codex):** copy `skills/tare` into `~/.claude/skills/` or `~/.codex/skills/`.
-- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.4", "mcp"]}`. Then ask "what did my agent cost this month?"
+- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.5", "mcp"]}`. Then ask "what did my agent cost this month?"
 
 ## Limits
 

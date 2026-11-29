@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- Tested on Mac, Windows and Linux, with Node 20 and 24, on every change. Runs on all three (Node 20+).
+- Each release now also goes to the official MCP registry, so it lists the same version as npm.
+- The README, the Smithery listing and the site's install links pin the current version. A test fails the release if any pin is out of date.
+- The README and site name all of Priberry's tools: Launch Blockers, Greenlit, Crumple and MarkOS.
+
 ## 0.2.4
 
 Fixes to the counting. **Your totals will change after upgrading.**
