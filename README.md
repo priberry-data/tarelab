@@ -92,7 +92,7 @@ Or one app at a time:
 - **Claude Code plugin:** `/plugin marketplace add priberry-data/tarelab`, then `/plugin install tare@priberry`.
 - **Gemini CLI extension:** `gemini extensions install https://github.com/priberry-data/tarelab`
 - **Skill (Claude Code or Codex):** copy `skills/tare` into `~/.claude/skills/` or `~/.codex/skills/`.
-- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.0", "mcp"]}`. Then ask "what did my agent cost this month?"
+- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.4", "mcp"]}`. Then ask "what did my agent cost this month?"
 
 ## Limits
 
@@ -103,4 +103,4 @@ them yet; opencode is next. Cline-family costs are the ones the extension itself
 estimated from text length (the API reports totals per call, not per block). Prices are as of
 2026-11-27 for Anthropic and 2026-11-08 for OpenAI and Google, and live in `src/prices.mjs`.
 
-Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Crumple](https://crumple.priberry.com) (crash-test your coding agent) and [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch?).
+Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Launch Blockers](https://greenlit.priberry.com/blockers/) (stop leaks before launch), [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch?), [Crumple](https://crumple.priberry.com) (crash-test your coding agent) and [MarkOS](https://markos.priberry.com) (an AI exec team on your own computer).
