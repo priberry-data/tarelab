@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- **Six Priberry tools.** The README, llms.txt, the site footers and the plugin marketplace description now name Rolelock too (`npx rolelock@0.1.0 ./my-app`), and the README and llms.txt give each tool its one command.
+
 ## 0.2.5
 
 - Tested on Mac, Windows and Linux, with Node 20 and 24, on every change. Runs on all three (Node 20+).

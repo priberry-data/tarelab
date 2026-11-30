@@ -4,7 +4,7 @@
 > prices every API call at list prices, shows where the tokens and money went, installs cache-safe
 > fixes, and measures cost per commit before and after. Local, free, never calls a model.
 
-Status: v0.2.5, open source (Apache-2.0). Install: npx tarelab. Source: https://github.com/priberry-data/tarelab. Contact: hello@priberry.com. Built by Priberry.
+Status: v0.2.6, open source (Apache-2.0). Install: npx tarelab. Source: https://github.com/priberry-data/tarelab. Contact: hello@priberry.com. Built by Priberry.
 
 ## Commands
 - `tare` (or `tare wrapped`): spend and attribution for the last 30 days. `--days N`, `--all`, `--json`.
@@ -23,7 +23,8 @@ Status: v0.2.5, open source (Apache-2.0). Install: npx tarelab. Source: https://
 - https://tare.priberry.com/guides/claude-code-cost/ : how to cut Claude Code token costs, by cause, with fixes that keep the prompt cache intact
 
 ## Also from Priberry
-- Launch Blockers (https://greenlit.priberry.com/blockers/): stop leaks before launch
-- Greenlit (https://greenlit.priberry.com): grade your AI-built app before launch
-- Crumple (https://crumple.priberry.com): crash-test your coding agent
-- MarkOS (https://markos.priberry.com): an AI exec team on your own computer
+- Launch Blockers (https://greenlit.priberry.com/blockers/): stop leaks before launch. `npx launch-blockers check`
+- Rolelock (https://priberry.com/rolelock/): can your users raise their own role? Finds two holes in Supabase apps: signed-in users who can raise their own role, and edge functions that use the secret key with an id from the request. `npx rolelock@0.1.0 ./my-app`
+- Greenlit (https://greenlit.priberry.com): grade your AI-built app before launch. `npx greenlitlab yourapp.com`
+- Crumple (https://crumple.priberry.com): crash-test your coding agent. `npx crumplelab attack`
+- MarkOS (https://markos.priberry.com): an AI exec team on your own computer. `git clone https://github.com/priberry-data/markos && cd markos && ./install.sh`

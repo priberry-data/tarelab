@@ -94,7 +94,7 @@ Or one app at a time:
 - **Claude Code plugin:** `/plugin marketplace add priberry-data/tarelab`, then `/plugin install tare@priberry`.
 - **Gemini CLI extension:** `gemini extensions install https://github.com/priberry-data/tarelab`
 - **Skill (Claude Code or Codex):** copy `skills/tare` into `~/.claude/skills/` or `~/.codex/skills/`.
-- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.5", "mcp"]}`. Then ask "what did my agent cost this month?"
+- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.6", "mcp"]}`. Then ask "what did my agent cost this month?"
 
 ## Limits
 
@@ -105,4 +105,4 @@ them yet; opencode is next. Cline-family costs are the ones the extension itself
 estimated from text length (the API reports totals per call, not per block). Prices are as of
 2026-11-27 for Anthropic and 2026-11-08 for OpenAI and Google, and live in `src/prices.mjs`.
 
-Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Launch Blockers](https://greenlit.priberry.com/blockers/) (stop leaks before launch), [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch?), [Crumple](https://crumple.priberry.com) (crash-test your coding agent) and [MarkOS](https://markos.priberry.com) (an AI exec team on your own computer).
+Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Launch Blockers](https://greenlit.priberry.com/blockers/) (stop leaks before launch: `npx launch-blockers check`), [Rolelock](https://github.com/priberry-data/rolelock) (can your users raise their own role? Finds two holes in Supabase apps: signed-in users who can raise their own role, and edge functions that use the secret key with an id from the request: `npx rolelock@0.1.0 ./my-app`), [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch? `npx greenlitlab yourapp.com`), [Crumple](https://crumple.priberry.com) (crash-test your coding agent: `npx crumplelab attack`) and [MarkOS](https://markos.priberry.com) (an AI exec team on your own computer: `git clone https://github.com/priberry-data/markos && cd markos && ./install.sh`).
