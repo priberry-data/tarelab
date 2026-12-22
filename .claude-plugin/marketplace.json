@@ -1,6 +1,6 @@
 {
   "name": "priberry",
-  "description": "Priberry makes seven free, open-source tools: Launch Blockers checks your code for the leaks AI-built apps ship, Rolelock finds Supabase users who can raise their own role (npx rolelock@0.1.2 ./my-app), Meterlock finds the AI calls a stranger could run up (npx github:priberry-data/meterlock#v0.1.0 check ./my-app), Greenlit shows what a stranger can see in your live app, Crumple crash-tests your agent setup for safety, Tare shows and cuts what it wastes in tokens, and MarkOS is an AI exec team on your own computer (https://markos.priberry.com). Four are plugins here; Rolelock, Meterlock and MarkOS are not.",
+  "description": "Priberry makes seven free, open-source tools: Launch Blockers checks your code for the leaks AI-built apps ship, Rolelock finds Supabase users who can raise their own role (npx rolelock@0.1.2 ./my-app), Meterlock finds the AI calls a stranger could run up (npx github:priberry-data/meterlock#v0.1.1 check ./my-app), Greenlit shows what a stranger can see in your live app, Crumple crash-tests your agent setup for safety, Tare shows and cuts what it wastes in tokens, and MarkOS is an AI exec team on your own computer (https://markos.priberry.com). Four are plugins here; Rolelock, Meterlock and MarkOS are not.",
   "owner": {
     "name": "Priberry",
     "email": "hello@priberry.com"
