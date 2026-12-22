@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.7
+
+- **The README names Rolelock 0.1.2.** 0.2.6's named `rolelock@0.1.0`, which can say CLEAR when a hole exists. It also names Meterlock, so all seven Priberry tools are listed.
+- Tare itself is unchanged.
+
 ## 0.2.6
 
 - **Six Priberry tools.** The README, llms.txt, the site footers and the plugin marketplace description now name Rolelock too (`npx rolelock@0.1.0 ./my-app`), and the README and llms.txt give each tool its one command.
