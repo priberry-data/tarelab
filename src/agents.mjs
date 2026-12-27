@@ -49,8 +49,9 @@ export function emptySummary(agent, file, session) {
 }
 
 // Price one call from plain token counts. `input` includes the cached part, as OpenAI and Google report it.
-function price(model, { input = 0, cached = 0, write = 0, output = 0, thinking = 0 }) {
-  const p = priceFor(model);
+function price(model, when, { input = 0, cached = 0, write = 0, output = 0, thinking = 0 }) {
+  const t = when ? new Date(when).getTime() : NaN;
+  const p = priceFor(model, isNaN(t) ? undefined : t);
   if (!p) return null;
   const tier = p.over && input > p.over.above ? p.over : p;
   const m = (x, rate) => (x * rate) / 1e6;
@@ -126,7 +127,7 @@ export async function summarizeCodex(file) {
       prevTotal = total;
       const u = info.last_token_usage;
       const t = { input: u.input_tokens || 0, cached: u.cached_input_tokens || 0, write: u.cache_write_input_tokens || 0, output: u.output_tokens || 0, thinking: u.reasoning_output_tokens || 0 };
-      record(s, { ts: e.timestamp, model, cost: price(model, t), tokens: { input: t.input, cached: t.cached, output: t.output } });
+      record(s, { ts: e.timestamp, model, cost: price(model, e.timestamp, t), tokens: { input: t.input, cached: t.cached, output: t.output } });
     }
   }
   if (limits.peak5h || limits.peakWeek || limits.hits) s.limits = limits;
@@ -162,7 +163,7 @@ export async function summarizeGemini(file) {
     if (m.type !== "gemini" || !m.tokens) continue;
     const k = m.tokens;
     const t = { input: (k.input || 0) + (k.tool || 0), cached: k.cached || 0, output: (k.output || 0) + (k.thoughts || 0), thinking: k.thoughts || 0 };
-    record(s, { ts: m.timestamp, model: m.model, cost: price(m.model, t), tokens: { input: t.input, cached: t.cached, output: t.output } });
+    record(s, { ts: m.timestamp, model: m.model, cost: price(m.model, m.timestamp, t), tokens: { input: t.input, cached: t.cached, output: t.output } });
   }
   return s;
 }
@@ -194,7 +195,7 @@ export async function summarizeCline(file, agent = "Cline") {
     if (r.tokensIn == null && r.cost == null) continue;
     const tokens = { input: (r.tokensIn || 0) + (r.cacheReads || 0) + (r.cacheWrites || 0), cached: r.cacheReads || 0, output: r.tokensOut || 0 };
     // Cline prices each call itself, with the provider it used; trust that over a guess.
-    const cost = typeof r.cost === "number" ? { reported: r.cost } : price(model, { ...tokens, write: r.cacheWrites || 0 });
+    const cost = typeof r.cost === "number" ? { reported: r.cost } : price(model, m.ts, { ...tokens, write: r.cacheWrites || 0 });
     record(s, { ts: m.ts, model, cost, tokens });
   }
   return s;

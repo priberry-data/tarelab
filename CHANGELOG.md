@@ -2,8 +2,10 @@
 
 ## 0.2.8
 
-- **Opus 5.6 and Sonnet 5.6 have their own prices.** Tare had no row for them, so it charged Opus 5.6 at Opus 5's rate ($5 in, $25 out, $0.50 for cache reads, instead of $4, $20 and $0.20) and Sonnet 5.6's cache reads at twice their price. Reports that include either model showed too high a cost. Run `npx tarelab` again for the right one. Prices checked against Anthropic's page on 27 December 2026.
-- **A model newer than the price list is no longer charged at an older model's price without a word.** It takes the newest price Tare knows for that family, and the report names it.
+- **Opus 5.6 and Sonnet 5.6 have their own prices.** Tare had no row for them, so it charged Opus 5.6 at Opus 5's rate ($5 in, $25 out, $0.50 for cache reads, instead of $4, $20 and $0.20) and Sonnet 5.6's cache reads at twice their price. Reports that include either model showed too high a cost. Run `npx tarelab` again for the right one. Prices checked against Anthropic's, OpenAI's and Google's pages on 27 December 2026.
+- **OpenAI's GPT-6 models are priced** (Astra, Sol, Terra and Luna). Codex calls that used them were left out of the total. GPT-5.6 Sol has its current price, and from GPT-5.4 on a prompt over 272,000 tokens costs what OpenAI charges for it.
+- **Gemini 3.6 and 3.8 Flash double in price on 1 January 2027.** Tare charges each call at the price of its own day.
+- **A Claude model newer than the price list is no longer charged at an older model's price without a word.** It takes the newest price Tare knows for that family, and the report names it.
 - **The output trim works on Windows with Claude Code's PowerShell tool.** It only looked at Bash before. If you ran `npx tarelab fix` on Windows, run it once more to update the hook. The report and the receipt count PowerShell commands and commits too.
 
 ## 0.2.7

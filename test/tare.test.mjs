@@ -11,6 +11,7 @@ const { priceFor, pricedAs, readUsage, costOf, total, modelName } = await import
 const { summarizeLog, commandLabel } = await import("../src/logs.mjs");
 const { analyze } = await import("../src/analyze.mjs");
 const { trimText, trimHook, statusLine } = await import("../src/guard.mjs");
+const { summarizeCodex, summarizeGemini } = await import("../src/agents.mjs");
 const { compare, receipt } = await import("../src/receipt.mjs");
 const { install } = await import("../src/fix.mjs");
 const { cardSvg } = await import("../src/card.mjs");
@@ -318,6 +319,37 @@ test("the trim also works on Claude Code's PowerShell tool, and is installed for
   assert.equal(call({ output: long }), null);
   const cwd = fs.mkdtempSync(path.join(tmp, "fix-"));
   assert.match(install({ scope: "project", dryRun: true, cwd }), /"matcher": "Bash\|PowerShell"/);
+});
+
+test("OpenAI's GPT-6 models are priced, with the higher rates above 272,000 tokens", async () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+  assert.equal(priceFor("gpt-6.3-astra").input, 8);
+  assert.equal(priceFor("gpt-6.2-sol").read, 0.1);
+  assert.equal(priceFor("gpt-6-sol").read, 0.2);
+  assert.equal(priceFor("gpt-5.6-sol").output, 30);
+  const file = path.join(fs.mkdtempSync(path.join(tmp, "cx-")), "rollout-x.jsonl");
+  const call = (total, u) => ({ timestamp: at(total / 1e6), type: "event_msg", payload: { type: "token_count", info: { total_token_usage: { total_tokens: total }, last_token_usage: u } } });
+  const rows = [
+    { timestamp: at(0), type: "turn_context", payload: { model: "gpt-6.2-sol" } },
+    call(200_000, { input_tokens: 200_000, cached_input_tokens: 100_000, cache_write_input_tokens: 50_000, output_tokens: 1000 }),
+    call(600_000, { input_tokens: 300_000, cached_input_tokens: 0, output_tokens: 1000 }),
+  ];
+  fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join("\n"));
+  const s = await summarizeCodex(file);
+  assert.equal(s.unpriced, 0);
+  near(s.cost.write, (50_000 * 2.5) / 1e6);
+  near(s.cost.read, (100_000 * 0.1) / 1e6);
+  near(s.cost.input, (50_000 * 2 + 300_000 * 4) / 1e6);
+  near(s.cost.output, (1000 * 10 + 1000 * 15) / 1e6);
+});
+
+test("Gemini Flash costs double from 1 January 2027, and earlier calls keep the old price", async () => {
+  assert.equal(priceFor("gemini-3.8-flash", Date.parse("2026-12-31T12:00:00Z")).input, 0.75);
+  assert.equal(priceFor("gemini-3.8-flash", Date.parse("2027-01-02T00:00:00Z")).input, 1.5);
+  const file = path.join(fs.mkdtempSync(path.join(tmp, "gm-")), "session-1.json");
+  const msg = (id, timestamp) => ({ id, type: "gemini", model: "gemini-3.6-flash", timestamp, tokens: { input: 1_000_000, output: 0 } });
+  fs.writeFileSync(file, JSON.stringify({ sessionId: "g", messages: [msg("a", "2026-12-30T10:00:00Z"), msg("b", "2027-01-05T10:00:00Z")] }));
+  assert.equal((await summarizeGemini(file)).cost.input, 0.75 + 1.5);
 });
 
 // Writes one log per entry under a fresh projects folder and returns that folder.

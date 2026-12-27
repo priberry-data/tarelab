@@ -1,13 +1,21 @@
-// API list prices in US dollars per million tokens. Anthropic as published on 27 Dec 2026; OpenAI and
-// Google as published on 8 Nov 2026 (standard tier, short prompts, with Google's long-prompt tier).
+// API list prices in US dollars per million tokens, standard tier, as published by Anthropic, OpenAI and
+// Google on 27 Dec 2026. OpenAI and Google charge more for a very long prompt on some models.
 // Cache writes cost 1.25x input for the 5-minute cache and 2x for the 1-hour cache; cache reads
 // have their own per-model rate. Claude Code on a subscription is not billed this way, so Tare
 // calls these numbers "API-equivalent" cost: what the same work would cost on the API.
 export const PRICES_AS_OF = "2026-12-27";
-export const OTHER_PRICES_AS_OF = "2026-11-08";
+export const OTHER_PRICES_AS_OF = "2026-12-27";
 
 const P = (input, output, read, over) => ({ input, output, read: read ?? input, ...(over && { over }) });
 const LONG = (above, input, output, read) => ({ above, input, output, read });
+// OpenAI, from GPT-5.4 on: above 272,000 input tokens the whole request costs 2x for input and 1.5x for output.
+// From GPT-5.6 on, writing to the cache costs 1.25x input (the 30-minute cache; the logs don't say which one).
+const O = (input, output, read = input, writes) => {
+  const w = (x) => (writes ? { write: x * 1.25 } : {});
+  return { input, output, read, ...w(input), over: { above: 272_000, input: input * 2, output: output * 1.5, read: read * 2, ...w(input * 2) } };
+};
+// Google's price for Gemini 3.6 and 3.8 Flash doubles on 1 January 2027 (Pacific time).
+const NEW_YEAR = Date.parse("2027-01-01T08:00:00Z");
 const TABLE = [
   [/^claude-(fable|mythos)-5-2(?!\d)/, P(8, 40, 0.2)],
   [/^claude-(fable|mythos)-5-1(?!\d)/, P(10, 50, 0.25)],
@@ -24,15 +32,21 @@ const TABLE = [
   [/^claude-haiku-4-5/, P(1, 5, 0.1)],
   [/^claude-3-5-haiku/, P(0.8, 4, 0.08)],
   // OpenAI (Codex CLI and others). Models with no cached rate are priced at full input.
-  [/^gpt-5\.6-sol/, P(4, 20, 0.4)],
-  [/^gpt-5\.6-terra/, P(2, 12, 0.2)],
-  [/^gpt-5\.6-luna/, P(0.2, 1.2, 0.02)],
-  [/^gpt-5\.5-pro/, P(30, 180)],
-  [/^gpt-5\.5/, P(5, 30, 0.5)],
-  [/^gpt-5\.4-pro/, P(30, 180)],
+  [/^gpt-6\.[23]-astra/, O(8, 40, 0.4, true)],
+  [/^gpt-6-astra/, O(10, 50, 1, true)],
+  [/^gpt-6\.[12]-sol/, O(2, 10, 0.1, true)],
+  [/^gpt-6-sol/, O(2, 10, 0.2, true)],
+  [/^gpt-6\.1-terra/, O(1, 5, 0.05, true)],
+  [/^gpt-6-luna/, O(0.1, 0.5, 0.01, true)],
+  [/^gpt-5\.6-sol/, O(5, 30, 0.5, true)],
+  [/^gpt-5\.6-terra/, O(2, 12, 0.2, true)],
+  [/^gpt-5\.6-luna/, O(0.2, 1.2, 0.02, true)],
+  [/^gpt-5\.5-pro/, O(30, 180)],
+  [/^gpt-5\.5/, O(5, 30, 0.5)],
+  [/^gpt-5\.4-pro/, O(30, 180)],
   [/^gpt-5\.4-mini/, P(0.75, 4.5, 0.075)],
   [/^gpt-5\.4-nano/, P(0.2, 1.25, 0.02)],
-  [/^gpt-5\.4/, P(2.5, 15, 0.25)],
+  [/^gpt-5\.4/, O(2.5, 15, 0.25)],
   [/^gpt-5\.3-codex/, P(1.75, 14, 0.175)],
   [/^gpt-5\.2-pro/, P(21, 168)],
   [/^gpt-5\.2/, P(1.75, 14, 0.175)],
@@ -41,7 +55,7 @@ const TABLE = [
   [/^gpt-5-pro/, P(15, 120)],
   [/^gpt-5(\.1)?(-codex(-max)?)?$/, P(1.25, 10, 0.125)],
   // Google (Gemini CLI and others); the Pro models cost more for prompts over 200k tokens.
-  [/^gemini-3\.[68]-flash(?!-lite)/, P(0.75, 3.75, 0.075)],
+  [/^gemini-3\.[68]-flash(?!-lite)/, { ...P(0.75, 3.75, 0.075), from: { at: NEW_YEAR, ...P(1.5, 7.5, 0.15) } }],
   [/^gemini-3\.5-flash-lite/, P(0.3, 2.5, 0.03)],
   [/^gemini-3\.1-flash-lite/, P(0.25, 1.5, 0.025)],
   [/^gemini-3\.1-pro/, P(2, 12, 0.2, LONG(200_000, 4, 18, 0.4))],
@@ -60,10 +74,12 @@ const newestOf = (model) => {
   return m && Number(m[2]) >= 5 ? NEWEST[m[1]] : null;
 };
 
-export function priceFor(model) {
+// The price at a given moment, so a call is charged what it cost on its own day.
+export function priceFor(model, when = Date.now()) {
   if (!model) return null;
   const known = newestOf(model);
-  return listed(model) ?? (known ? listed(known) : null);
+  const p = listed(model) ?? (known ? listed(known) : null);
+  return p?.from && when >= p.from.at ? p.from : p;
 }
 
 // The model whose price stands in for one that is not in the table yet, or null when the price is its own.
