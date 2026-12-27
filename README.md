@@ -65,7 +65,7 @@ Runs on Mac, Windows and Linux (Node 20+).
 Tare cuts waste where it enters the context and never rewrites what's already there, because a
 rewritten history breaks the prompt cache and costs more than it saves.
 
-- **Output trim** (a `PostToolUse` hook on Bash): output over ~2,500 tokens is cut to the first 40
+- **Output trim** (a `PostToolUse` hook on Bash and PowerShell): output over ~2,500 tokens is cut to the first 40
   lines, every line that looks like a failure (with context) and the last 60 lines. The full output
   is saved in `~/.tare/out/` and the agent is told where.
 - **Cache countdown** (the status line): how long until the cache goes cold, and what the next message
@@ -94,7 +94,7 @@ Or one app at a time:
 - **Claude Code plugin:** `/plugin marketplace add priberry-data/tarelab`, then `/plugin install tare@priberry`.
 - **Gemini CLI extension:** `gemini extensions install https://github.com/priberry-data/tarelab`
 - **Skill (Claude Code or Codex):** copy `skills/tare` into `~/.claude/skills/` or `~/.codex/skills/`.
-- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.7", "mcp"]}`. Then ask "what did my agent cost this month?"
+- **Any MCP client:** `{"command": "npx", "args": ["-y", "tarelab@0.2.8", "mcp"]}`. Then ask "what did my agent cost this month?"
 
 ## Limits
 
@@ -105,4 +105,4 @@ them yet; opencode is next. Cline-family costs are the ones the extension itself
 estimated from text length (the API reports totals per call, not per block). Prices are as of
 2026-11-27 for Anthropic and 2026-11-08 for OpenAI and Google, and live in `src/prices.mjs`.
 
-Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Launch Blockers](https://greenlit.priberry.com/blockers/) (stop leaks before launch: `npx launch-blockers check`), [Rolelock](https://github.com/priberry-data/rolelock) (can your users raise their own role? Finds two holes in Supabase apps: signed-in users who can raise their own role, and edge functions that use the secret key with an id from the request: `npx rolelock@0.1.3 ./my-app`), [Meterlock](https://github.com/priberry-data/meterlock) (can a stranger run up your AI bill? `npx github:priberry-data/meterlock#v0.1.2 check ./my-app`), [Data Map](https://github.com/priberry-data/datamap) (what personal data does your app hold, and who can read it? `npx @priberry/datamap ./my-app`), [Package Guard](https://github.com/priberry-data/pkgguard) (is that package real, and is it malware? `npx @priberry/pkgguard check`), [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch? `npx greenlitlab yourapp.com`), [Snapshot](https://github.com/priberry-data/snapshot) (if your database vanished, could you get it back? `npx @priberry/snapshot doctor`), [Crumple](https://crumple.priberry.com) (crash-test your coding agent: `npx crumplelab attack`) and [MarkOS](https://markos.priberry.com) (an AI exec team on your own computer: `git clone https://github.com/priberry-data/markos && cd markos && ./install.sh`).
+Apache-2.0 · Built by [Priberry](https://priberry.com), who also make [Launch Blockers](https://greenlit.priberry.com/blockers/) (stop leaks before launch: `npx launch-blockers check`), [Rolelock](https://github.com/priberry-data/rolelock) (can your users raise their own role? Finds two holes in Supabase apps: signed-in users who can raise their own role, and edge functions that use the secret key with an id from the request: `npx rolelock@0.1.4 ./my-app`), [Meterlock](https://github.com/priberry-data/meterlock) (can a stranger run up your AI bill? `npx github:priberry-data/meterlock#v0.1.2 check ./my-app`), [Data Map](https://github.com/priberry-data/datamap) (what personal data does your app hold, and who can read it? `npx @priberry/datamap ./my-app`), [Package Guard](https://github.com/priberry-data/pkgguard) (is that package real, and is it malware? `npx @priberry/pkgguard check`), [Greenlit](https://greenlit.priberry.com) (is your AI-built app safe to launch? `npx greenlitlab yourapp.com`), [Snapshot](https://github.com/priberry-data/snapshot) (if your database vanished, could you get it back? `npx @priberry/snapshot doctor`), [Crumple](https://crumple.priberry.com) (crash-test your coding agent: `npx crumplelab attack`) and [MarkOS](https://markos.priberry.com) (an AI exec team on your own computer: `git clone https://github.com/priberry-data/markos && cd markos && ./install.sh`).

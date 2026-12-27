@@ -1,26 +1,26 @@
-// API list prices in US dollars per million tokens. Anthropic as published on 27 Nov 2026; OpenAI and
+// API list prices in US dollars per million tokens. Anthropic as published on 27 Dec 2026; OpenAI and
 // Google as published on 8 Nov 2026 (standard tier, short prompts, with Google's long-prompt tier).
 // Cache writes cost 1.25x input for the 5-minute cache and 2x for the 1-hour cache; cache reads
 // have their own per-model rate. Claude Code on a subscription is not billed this way, so Tare
 // calls these numbers "API-equivalent" cost: what the same work would cost on the API.
-export const PRICES_AS_OF = "2026-11-27";
+export const PRICES_AS_OF = "2026-12-27";
 export const OTHER_PRICES_AS_OF = "2026-11-08";
 
 const P = (input, output, read, over) => ({ input, output, read: read ?? input, ...(over && { over }) });
 const LONG = (above, input, output, read) => ({ above, input, output, read });
 const TABLE = [
-  [/^claude-(fable|mythos)-5-2/, P(8, 40, 0.2)],
-  [/^claude-(fable|mythos)-5-1/, P(10, 50, 0.25)],
-  [/^claude-(fable|mythos)-5/, P(10, 50, 1)],
-  [/^claude-opus-5-5/, P(4, 20, 0.2)],
-  [/^claude-opus-5/, P(5, 25, 0.5)],
+  [/^claude-(fable|mythos)-5-2(?!\d)/, P(8, 40, 0.2)],
+  [/^claude-(fable|mythos)-5-1(?!\d)/, P(10, 50, 0.25)],
+  [/^claude-(fable|mythos)-5(?!-\d{1,2}(?!\d))/, P(10, 50, 1)],
+  [/^claude-opus-5-[56](?!\d)/, P(4, 20, 0.2)],
+  [/^claude-opus-5(?!-\d{1,2}(?!\d))/, P(5, 25, 0.5)],
   [/^claude-opus-4-[5-9]/, P(5, 25, 0.5)],
   [/^claude-opus-4/, P(15, 75, 1.5)],
   [/^claude-3-opus/, P(15, 75, 1.5)],
-  [/^claude-sonnet-5-5/, P(2, 10, 0.1)],
-  [/^claude-sonnet-5/, P(2, 10, 0.2)],
+  [/^claude-sonnet-5-[56](?!\d)/, P(2, 10, 0.1)],
+  [/^claude-sonnet-5(?!-\d{1,2}(?!\d))/, P(2, 10, 0.2)],
   [/^claude-(sonnet-4|3-[57]-sonnet)/, P(3, 15, 0.3)],
-  [/^claude-haiku-5-5/, P(0.1, 0.5, 0.01)],
+  [/^claude-haiku-5-5(?!\d)/, P(0.1, 0.5, 0.01)],
   [/^claude-haiku-4-5/, P(1, 5, 0.1)],
   [/^claude-3-5-haiku/, P(0.8, 4, 0.08)],
   // OpenAI (Codex CLI and others). Models with no cached rate are priced at full input.
@@ -51,11 +51,23 @@ const TABLE = [
   [/^gemini-2\.5-flash/, P(0.3, 2.5, 0.03)],
 ];
 
+// A Claude model newer than this table takes the newest price known for its family, and the report says
+// so. Before 0.2.8 it silently took an older row: Opus 5.6 was charged at Opus 5's higher price.
+const NEWEST = { fable: "claude-fable-5-2", mythos: "claude-mythos-5-2", opus: "claude-opus-5-6", sonnet: "claude-sonnet-5-6", haiku: "claude-haiku-5-5" };
+const listed = (model) => TABLE.find(([re]) => re.test(model))?.[1] ?? null;
+const newestOf = (model) => {
+  const m = /^claude-(fable|mythos|opus|sonnet|haiku)-(\d+)/.exec(model);
+  return m && Number(m[2]) >= 5 ? NEWEST[m[1]] : null;
+};
+
 export function priceFor(model) {
   if (!model) return null;
-  for (const [re, p] of TABLE) if (re.test(model)) return p;
-  return null;
+  const known = newestOf(model);
+  return listed(model) ?? (known ? listed(known) : null);
 }
+
+// The model whose price stands in for one that is not in the table yet, or null when the price is its own.
+export const pricedAs = (model) => (model && !listed(model) ? newestOf(model) : null);
 
 // Short display name: claude-opus-5-5 -> Opus 5.5, gpt-5.3-codex -> GPT-5.3 Codex, gemini-3.1-pro-preview -> Gemini 3.1 Pro
 export function modelName(model) {

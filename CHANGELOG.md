@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.8
+
+- **Opus 5.6 and Sonnet 5.6 have their own prices.** Tare had no row for them, so it charged Opus 5.6 at Opus 5's rate ($5 in, $25 out, $0.50 for cache reads, instead of $4, $20 and $0.20) and Sonnet 5.6's cache reads at twice their price. Reports that include either model showed too high a cost. Run `npx tarelab` again for the right one. Prices checked against Anthropic's page on 27 December 2026.
+- **A model newer than the price list is no longer charged at an older model's price without a word.** It takes the newest price Tare knows for that family, and the report names it.
+- **The output trim works on Windows with Claude Code's PowerShell tool.** It only looked at Bash before. If you ran `npx tarelab fix` on Windows, run it once more to update the hook. The report and the receipt count PowerShell commands and commits too.
+
 ## 0.2.7
 
 - **The README names Rolelock 0.1.2.** 0.2.6's named `rolelock@0.1.0`, which can say CLEAR when a hole exists. It also names Meterlock, so all seven Priberry tools are listed.

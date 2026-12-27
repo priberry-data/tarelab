@@ -1,7 +1,7 @@
 // Tare Wrapped in the terminal: the bill, where it went, the lines worth sharing, and the fixes.
 import path from "node:path";
 import { usd as $, ktok as K } from "./analyze.mjs";
-import { modelName, PRICES_AS_OF, OTHER_PRICES_AS_OF } from "./prices.mjs";
+import { modelName, pricedAs, PRICES_AS_OF, OTHER_PRICES_AS_OF } from "./prices.mjs";
 
 export const BANNER = [
   "████████╗ █████╗ ██████╗ ███████╗",
@@ -96,6 +96,8 @@ export function render(R, { color = true } = {}) {
     w();
   }
   if (R.unpriced) w(`  ${red("!")} ${dim(`${R.unpriced} calls used a model Tare has no price for; they are left out.`)}`);
+  for (const m of Object.keys(R.byModel || {}).filter(pricedAs))
+    w(`  ${red("!")} ${dim(`${modelName(m)} is newer than Tare's price list, so it is charged at ${modelName(pricedAs(m))}'s price.`)}`);
   w(dim(`  Prices: API list prices (Anthropic as of ${PRICES_AS_OF}, OpenAI and Google as of ${OTHER_PRICES_AS_OF}). On a subscription you pay a flat fee;`));
   w(dim(`  this is what the same work would cost on the API. Nothing left this machine.`));
   return out.join("\n");

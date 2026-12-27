@@ -11,6 +11,9 @@ import crypto from "node:crypto";
 import { readUsage, costOf, priceFor, total } from "./prices.mjs";
 
 export const CHARS_PER_TOKEN = 3.7;
+
+// Claude Code runs commands with Bash, and on Windows with PowerShell.
+export const isShell = (tool) => tool === "Bash" || tool === "PowerShell";
 const IMAGE_TOKENS = 1500;
 const BIG_REBUILD = 20_000;
 export const TRIM_ABOVE = 2500;
@@ -170,7 +173,7 @@ export async function summarizeLog(file, { skip } = {}) {
         if (b?.type !== "tool_use") continue;
         pending.set(b.id, { name: b.name, input: b.input || {} });
         if (b.name === "Skill" && b.input?.skill && !s.skillsUsed.includes(b.input.skill)) s.skillsUsed.push(b.input.skill);
-        if (!copy && b.name === "Bash" && /\bgit\s+commit\b/.test(b.input?.command || "")) s.commits++;
+        if (!copy && isShell(b.name) && /\bgit\s+commit\b/.test(b.input?.command || "")) s.commits++;
       }
       if (!m.id || m.model === "<synthetic>") continue;
       if (seenMsg.has(m.id)) {
@@ -257,7 +260,7 @@ export async function summarizeLog(file, { skip } = {}) {
         const use = pending.get(b.tool_use_id) || { name: "unknown", input: {} };
         const tokens = resultTokens(b.content);
         const item = { at: calls.length, tokens, tool: use.name, error: !!b.is_error, label: use.name };
-        if (use.name === "Bash") item.label = commandLabel(use.input.command);
+        if (isShell(use.name)) item.label = commandLabel(use.input.command);
         if (use.name.startsWith("mcp__")) item.server = use.name.split("__")[1];
         if (use.name === "Read" && use.input.file_path) {
           item.label = use.input.file_path;
@@ -290,10 +293,10 @@ export async function summarizeLog(file, { skip } = {}) {
     if (!n && !usd) continue;
     const tokens = n * it.tokens;
     add(s.tools, it.tool, tokens, usd, n);
-    if (it.tool === "Bash") add(s.bash, it.label, tokens, usd, n);
+    if (isShell(it.tool)) add(s.bash, it.label, tokens, usd, n);
     if (it.server) add(s.mcp, it.server, tokens, usd, n);
     if (it.error) add(s, "errors", tokens, usd, n);
-    if (it.tool === "Bash" && it.tokens > TRIM_ABOVE) {
+    if (isShell(it.tool) && it.tokens > TRIM_ABOVE) {
       // What trimming to a head, a tail and the failures would have saved.
       s.trim.n += n;
       s.trim.tokens += n * (it.tokens - TRIM_TO);
@@ -303,7 +306,7 @@ export async function summarizeLog(file, { skip } = {}) {
       s.repeats.n += n;
       s.repeats.tokens += tokens;
       s.repeats.usd += usd;
-      const l = it.tool === "Bash" || it.tool === "Read" ? it.label : it.tool;
+      const l = isShell(it.tool) || it.tool === "Read" ? it.label : it.tool;
       if (n) s.repeats.labels[l] = (s.repeats.labels[l] || 0) + 1;
     }
   }

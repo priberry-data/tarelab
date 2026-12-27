@@ -57,8 +57,8 @@ export function install({ scope = "user", dryRun = false, cwd } = {}) {
 
   s.hooks ||= {};
   s.hooks.PostToolUse = (s.hooks.PostToolUse || []).filter((m) => !(m.hooks || []).some((h) => ours(h.command)));
-  s.hooks.PostToolUse.push({ matcher: "Bash", hooks: [{ type: "command", command: `${cmd} guard trim`, timeout: 10 }] });
-  done.push("Output trim: long Bash output is cut to errors + head + tail; the full text is saved in ~/.tare/out");
+  s.hooks.PostToolUse.push({ matcher: "Bash|PowerShell", hooks: [{ type: "command", command: `${cmd} guard trim`, timeout: 10 }] });
+  done.push("Output trim: long command output is cut to errors + head + tail; the full text is saved in ~/.tare/out");
 
   if (!s.statusLine || ours(s.statusLine.command)) {
     s.statusLine = { type: "command", command: `${cmd} guard statusline`, refreshInterval: 2 };

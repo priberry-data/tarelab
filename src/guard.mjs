@@ -1,14 +1,14 @@
 // The live pieces Claude Code runs as hooks and as the status line. Every one fails open: if
 // anything goes wrong, the agent sees exactly what it would have seen without Tare.
 //
-//   tare guard trim        PostToolUse on Bash: long output is cut to the errors, a head and a
+//   tare guard trim        PostToolUse on Bash and PowerShell: long output is cut to the errors, a head and a
 //                          tail, and the full text is saved to a file the agent can open.
 //   tare guard statusline  The status line: cache warmth countdown and what a cold cache costs.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { TARE_HOME } from "./analyze.mjs";
-import { CHARS_PER_TOKEN } from "./logs.mjs";
+import { CHARS_PER_TOKEN, isShell } from "./logs.mjs";
 import { readUsage, priceFor, modelName } from "./prices.mjs";
 
 export const TRIM = { aboveTokens: 2500, headLines: 40, tailLines: 60, maxErrorLines: 80 };
@@ -74,7 +74,7 @@ export function trimText(text, opts = TRIM) {
 }
 
 export function trimHook(input) {
-  if (input.tool_name !== "Bash") return null;
+  if (!isShell(input.tool_name)) return null;
   const r = input.tool_response;
   // Claude Code moves very large output to a file itself and shows the agent a short preview.
   if (!r || typeof r !== "object" || r.isImage || r.persistedOutputPath) return null;

@@ -7,11 +7,12 @@ import path from "node:path";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tare-test-"));
 process.env.TARE_HOME = path.join(tmp, ".tare");
 
-const { priceFor, readUsage, costOf, total, modelName } = await import("../src/prices.mjs");
+const { priceFor, pricedAs, readUsage, costOf, total, modelName } = await import("../src/prices.mjs");
 const { summarizeLog, commandLabel } = await import("../src/logs.mjs");
 const { analyze } = await import("../src/analyze.mjs");
 const { trimText, trimHook, statusLine } = await import("../src/guard.mjs");
 const { compare, receipt } = await import("../src/receipt.mjs");
+const { install } = await import("../src/fix.mjs");
 const { cardSvg } = await import("../src/card.mjs");
 
 const T0 = Date.parse("2026-11-01T10:00:00Z");
@@ -282,6 +283,41 @@ test("newer models have their own prices, not an older row's", () => {
   const u = readUsage({ input_tokens: 1_000_000, output_tokens: 0, speed: "fast" });
   assert.equal(total(costOf("claude-fable-5-2", u)), 16);
   assert.equal(total(costOf("claude-opus-4-8", u)), 10);
+});
+
+test("Opus 5.6 and Sonnet 5.6 cost what Anthropic lists, not what Opus 5 and Sonnet 5 cost", () => {
+  assert.deepEqual(priceFor("claude-opus-5-6"), { input: 4, output: 20, read: 0.2 });
+  assert.deepEqual(priceFor("claude-sonnet-5-6"), { input: 2, output: 10, read: 0.1 });
+  assert.equal(priceFor("claude-opus-5").read, 0.5);
+  assert.equal(pricedAs("claude-opus-5-6"), null);
+});
+
+test("a dated id keeps its own model's price", () => {
+  assert.deepEqual(priceFor("claude-opus-5-20260601"), priceFor("claude-opus-5"));
+  assert.deepEqual(priceFor("claude-fable-5-20260401"), priceFor("claude-fable-5"));
+  assert.deepEqual(priceFor("claude-sonnet-5-5-20261001"), priceFor("claude-sonnet-5-5"));
+  assert.equal(pricedAs("claude-fable-5-20260401"), null);
+});
+
+test("a model newer than the price list takes the newest price in its family, and the report says so", () => {
+  assert.deepEqual(priceFor("claude-opus-5-9"), priceFor("claude-opus-5-6"));
+  assert.deepEqual(priceFor("claude-sonnet-6"), priceFor("claude-sonnet-5-6"));
+  assert.equal(pricedAs("claude-opus-5-9"), "claude-opus-5-6");
+  assert.equal(pricedAs("gpt-9"), null);
+  assert.equal(priceFor("claude-other-7"), null);
+});
+
+test("the trim also works on Claude Code's PowerShell tool, and is installed for it", () => {
+  const long = Array.from({ length: 3000 }, (_, i) => `line ${i}`).join("\n");
+  const call = (tool_response) => trimHook({ session_id: "s", tool_use_id: "ps", tool_name: "PowerShell", tool_input: { command: "npm test" }, tool_response });
+  const u = call({ stdout: long, stderr: "", interrupted: false, isImage: false }).hookSpecificOutput.updatedToolOutput;
+  assert.match(u.stdout, /trimmed by tare/);
+  assert.equal(u.isImage, false);
+  // A shape Tare does not know is left alone.
+  assert.equal(call(long), null);
+  assert.equal(call({ output: long }), null);
+  const cwd = fs.mkdtempSync(path.join(tmp, "fix-"));
+  assert.match(install({ scope: "project", dryRun: true, cwd }), /"matcher": "Bash\|PowerShell"/);
 });
 
 // Writes one log per entry under a fresh projects folder and returns that folder.
