@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.9
+
+- **The README names Rolelock 0.1.5.** It named 0.1.4. Rolelock 0.1.4 and older could say CLEAR on a project where Lovable's older migration files had not been read.
+- Tare itself is unchanged.
+
 ## 0.2.8
 
 - **Opus 5.6 and Sonnet 5.6 have their own prices.** Tare had no row for them, so it charged Opus 5.6 at Opus 5's rate ($5 in, $25 out, $0.50 for cache reads, instead of $4, $20 and $0.20) and Sonnet 5.6's cache reads at twice their price. Reports that include either model showed too high a cost. Run `npx tarelab` again for the right one. Prices checked against Anthropic's, OpenAI's and Google's pages on 27 December 2026.
